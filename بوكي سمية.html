@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بوكي سمية</title>
+<meta name="claude:search" content="A birthday greeting in 3D: thousands of particles spell an Arabic love message, then turn into a bouquet of lilies and roses with a butterfly. Tap to switch and start a music box tune, drag to rotate. Black background.">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+</style></head><body>
+<canvas id="c" aria-label="أحبك سمية، عيد ميلاد سعيد. ورك باش يبان البوكي" tabindex="0"></canvas>
+<script>
+const P=[],C=[],S=[],F=[];
+const R=Math.random,{sin,cos,PI,pow,abs,sqrt}=Math;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>mul(a,1/(Math.hypot(...a)||1));
+const mix=(a,b,t)=>{t=Math.max(0,Math.min(1,t));return add(mul(a,1-t),mul(b,t))};
+const L=norm([.3,.6,.75]);
+function put(p,col,fly=0){
+  P.push(...p);C.push(col[0]/255,col[1]/255,col[2]/255);
+  S.push((R()-.5)*7,(R()-.5)*7,(R()-.5)*7);F.push(fly);
+}
+// surface(u,v) with u,v in 0..1, lit from its own normal
+function surf(n,f,color){
+  for(let i=0;i<n;i++){
+    const u=R(),v=R(),p=f(u,v);
+    const nr=norm(cross(sub(f(u+.002,v),p),sub(f(u,v+.002),p)));
+    const light=.55+.5*abs(nr[0]*L[0]+nr[1]*L[1]+nr[2]*L[2]);
+    put(p,mul(color(u,v),light));
+  }
+}
+function frame(c,axis){
+  const y=norm(axis),x=norm(cross(y,[0,0,1])),z=cross(x,y);
+  return (a,b,d)=>add(c,add(mul(x,a),add(mul(y,b),mul(z,d))));
+}
+function lily(c,axis,s,spin){
+  const T=frame(c,axis);
+  for(let k=0;k<6;k++){
+    const a=spin+k*PI/3,inner=k%2;
+    const pt=(u,v)=>{
+      const q=v*2-1,w=s*(inner?.3:.22)*pow(sin(PI*pow(u,.8)),.9),r=s*u,side=q*w;
+      const h=s*(.6*sin(u*2.1)-.25*u*u*u+inner*.04)+.25*w*q*q+.008*sin(u*22)*pow(q,6);
+      return T(r*cos(a)-side*sin(a),h,r*sin(a)+side*cos(a));
+    };
+    surf(5500,pt,(u,v)=>{
+      const q=abs(v*2-1);
+      let col=mix([252,228,234],[196,22,92],(1-q*q*1.1)*Math.min(1,u*2.5)*(1.15-u*.4));
+      col=mix([170,190,90],col,u*3.5);
+      if(R()<.05&&u<.65&&q<.6)col=[105,6,50];
+      return col;
+    });
+  }
+  for(let k=0;k<6;k++){
+    const a=spin+k*1.047+.4;
+    for(let i=0;i<260;i++){
+      const t=i<180?i/180:1,r=s*.45*t*t+(R()-.5)*(i<180?.012:.045);
+      put(T(r*cos(a),s*(.75*t)+(i<180?0:(R()-.5)*.04),r*sin(a)),i<180?[190,210,130]:[140,60,25]);
+    }
+  }
+}
+function rose(c,axis,s,col){
+  const T=frame(c,axis),light=mix(col,[255,245,240],.4),dark=mul(col,.6);
+  for(let k=0;k<17;k++){
+    const q=k/16;
+    surf(650,(u,v)=>{
+      const e=v*2-1,a=k*2.39996+e*(1.3-.55*q);
+      const r=s*(.1+.85*q)*sin(u*1.45)+s*.14*q*pow(u,5);
+      const h=s*(.65-.38*q)*u*(1-.18*pow(e,4))-s*.15*q;
+      return T(r*cos(a),h,r*sin(a));
+    },u=>mix(dark,light,pow(u,1.5)*.8+q*.25));
+  }
+}
+// leaves
+for(let k=0;k<26;k++){
+  const a=k*2.39996,d=norm([cos(a),.55+R()*.5,sin(a)]),T=frame([0,.15,0],d);
+  surf(900,(u,v)=>{const q=v*2-1;return T(q*.17*sin(PI*u),.45+u*.85,.12*q*q+.15*u*u)},
+    (u,v)=>abs(v-.5)<.025?[90,135,80]:[24,78+40*u,46]);
+}
+// flowers on a dome
+const lil=[[0,.35,1],[-.75,.75,.3],[.8,.7,.25],[.1,1,-.5],[-.5,.5,-.8]];
+const lp=lil.map((d,i)=>{d=norm(d);const c=add([0,.35,0],mul(d,1.12));lily(c,d,.56,i*.9);return c});
+const cols=[[214,60,98],[240,224,190],[236,150,172],[246,232,205],[196,44,80]];
+const placed=[];
+for(let k=0,n=0;k<60;k++){
+  const y=1-(k+.5)/60*.82,a=k*2.39996,rr=sqrt(1-y*y),d=[rr*cos(a),y,rr*sin(a)];
+  const c=add([0,.3,0],mul(d,.95));
+  const far=(o,m)=>Math.hypot(...sub(c,o))>m;
+  if(lp.every(o=>far(o,.45))&&placed.every(o=>far(o,.38))){placed.push(c);rose(c,d,.25,cols[n++%5])}
+}
+// wrapping paper: pleated cone + skirt under the knot
+function paper(n,y0,y1,r0,r1,wave,col,edge){
+  surf(n,(u,v)=>{
+    const a=v*2*PI,r=r0+(r1-r0)*pow(u,.85)+wave*sin(a*26)*(.3+u)+.07*u*u*sin(a*5);
+    return [r*cos(a),y0+(y1-y0)*u+.13*u*u*u*sin(a*5),r*sin(a)];
+  },u=>edge&&u>.9&&R()<(u-.9)*8?[245,215,225]:mix(mul(col,.7),col,u));
+}
+paper(75000,-.95,.68,.25,1.22,.022,[190,120,142],true);
+paper(16000,-1.65,-.95,.52,.25,.03,[222,130,156]);
+// ribbon and bow
+const white=[232,226,232];
+surf(5000,(u,v)=>{const a=u*2*PI;return [.29*cos(a),-.98+v*.09,.29*sin(a)]},()=>white);
+for(const s of[-1,1]){
+  surf(3500,(u,v)=>{const t=u*2*PI,r=(1-cos(t))/2;
+    return [s*.4*r,-.93+.15*sin(t)*r+(v-.5)*.09,.31+.05*sin(t)]},()=>white);
+  surf(2200,(u,v)=>[s*(.03+.22*u+(v-.5)*.1),-.95-.55*u,.31+.1*u+.02*sin(u*9)],()=>white);
+}
+// butterfly (moves in the shader)
+for(const s of[-1,1])for(let i=0;i<1300;i++){
+  const t=R()*2*PI,m=sqrt(R()),top=i<850;
+  const x=s*m*((top?.14:.09)+(top?.12:.07)*cos(t)),y=(top?.07:-.08)+m*(top?.1:.07)*sin(t);
+  put([x,y,0],m>.88?[10,30,90]:mix([120,200,255],[20,80,230],m),1);
+}
+
+const tc=document.createElement('canvas');tc.width=900;tc.height=700;
+const x2=tc.getContext('2d');x2.direction='rtl';x2.textAlign='center';x2.fillStyle='#fff';
+
+// العنوان
+x2.font='bold 110px Tahoma,Arial,sans-serif';
+x2.fillText('عيد ميلاد سعيد سمية',450,180,860);
+
+// الجملة الطويلة: كتب ديالك هنا
+const msg='كل عام وأنت بخير يا أغلى الناس';
+x2.font='bold 70px Tahoma,Arial,sans-serif';
+let line='',y=320;
+for(const word of msg.split(' ')){
+  const test=line?line+' '+word:word;
+  if(line&&x2.measureText(test).width>840){
+    x2.fillText(line,450,y);line=word;y+=100;
+  }else line=test;
+}
+x2.fillText(line,450,y);
+
+const img=x2.getImageData(0,0,900,700).data,dots=[],TX=[];
+for(let i=3;i<img.length;i+=4)if(img[i]>128){const n=i>>2;dots.push([n%900,n/900|0])}
+for(let i=0;i<F.length;i++){
+  const d=dots[R()*dots.length|0];
+  TX.push((d[0]-450+R()-.5)/300,(350-d[1]+R()-.5)/300,(R()-.5)*.06);
+}
+// music box: Happy Birthday, as [midi note, beats]
+const tune=[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],
+[67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,3]];
+let ac=null;
+function play(){
+  let t=ac.currentTime+.1;
+  for(const [n,b] of tune){
+    const hz=440*pow(2,(n-69)/12);
+    for(const [h,v] of [[1,.16],[2,.05],[4,.015]]){
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.frequency.value=hz*h;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);
+      g.gain.exponentialRampToValueAtTime(.001,t+1.6);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+1.7);
+    }
+    t+=b*.55;
+  }
+  setTimeout(play,(t-ac.currentTime+1.5)*1000);
+}
+function music(){
+  const A=window.AudioContext||window.webkitAudioContext;
+  if(!ac&&A){ac=new A();play()}
+  if(ac)ac.resume();
+}
+const cv=document.getElementById('c'),gl=cv.getContext('webgl');
+if(!gl)document.body.style.color='#fff',document.body.textContent='هاد المتصفح ما فيهش WebGL';
+const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s};
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,`
+attribute vec3 p,c,s,tx;attribute float f;
+uniform float time,m,yaw,size,txt;uniform vec2 sc;
+varying vec3 col;
+void main(){
+  vec3 q=p;
+  if(f>.5){
+    float w=sin(time*11.)*.9;
+    q=vec3(p.x*cos(w),p.y,abs(p.x)*sin(w));
+    q+=vec3(1.25*sin(time*.5),1.55+.15*sin(time*1.7),.8*cos(time*.5));
+  }
+  float k=clamp(m*1.6-(p.y+1.7)*.18,0.,1.);
+  k=k*k*(3.-2.*k);
+  q=mix(s+.15*sin(time+s.yzx*3.),q,k);
+  q.y-=.05;
+  q.xz=mat2(cos(yaw),sin(yaw),-sin(yaw),cos(yaw))*q.xz;
+  float tk=0.;
+  if(f<.5){
+    tk=clamp(txt*1.6-fract(s.x*7.)*.6,0.,1.);
+    tk=tk*tk*(3.-2.*tk);
+    q=mix(q,mix(s,tx,k),tk)+s*.12*sin(tk*3.14159);
+  }
+  float w=(7.-q.z)/7.;
+  gl_Position=vec4(q.xy*sc,-q.z*.2*w,w);
+  gl_PointSize=size/w;
+  col=mix(c,mix(vec3(1.,.35,.58),vec3(1.,.85,.9),fract(s.y*5.)),tk);
+}`));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}`));
+gl.linkProgram(pr);gl.useProgram(pr);
+[['p',P,3],['c',C,3],['s',S,3],['f',F,1],['tx',TX,3]].forEach(([n,d,k])=>{
+  const l=gl.getAttribLocation(pr,n);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,0,0);
+});
+const U=n=>gl.getUniformLocation(pr,n);
+const uT=U('time'),uM=U('m'),uY=U('yaw'),uS=U('size'),uSc=U('sc'),uX=U('txt');
+gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,1);
+let yaw=0,target=1,txt=1,m=0,last=0,down=null,moved=0;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)m=1;
+cv.onpointerdown=e=>{down=e.clientX;moved=0;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(down===null)return;yaw+=(e.clientX-down)*.01;moved+=abs(e.clientX-down);down=e.clientX};
+cv.onpointerup=()=>{if(moved<6){target=1-target;music()}down=null};
+cv.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){target=1-target;music()}};
+cv.onpointercancel=()=>down=null;
+function draw(ms){
+  const t=ms/1000,dt=Math.min(.05,t-last);last=t;
+  const d=Math.min(devicePixelRatio,2),w=cv.clientWidth*d|0,h=cv.clientHeight*d|0;
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
+  const scale=Math.min(w/3.2,h/4);
+  m=Math.min(1,m+dt*.35);
+  // target 1 = sentence, 0 = bouquet
+  txt+=Math.sign(target-txt)*Math.min(abs(target-txt),dt*.4);
+  gl.uniform1f(uX,txt);
+  if(down===null)yaw+=dt*.35;
+  gl.uniform1f(uT,t);gl.uniform1f(uM,m);gl.uniform1f(uY,yaw);
+  gl.uniform1f(uS,Math.max(1.5,scale*.017));
+  gl.uniform2f(uSc,2*scale/w,2*scale/h);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.drawArrays(gl.POINTS,0,F.length);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></body></html>
