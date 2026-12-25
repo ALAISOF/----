@@ -29,7 +29,7 @@ function surf(n,f,color){
     const nr=norm(cross(sub(f(u+.002,v),p),sub(f(u,v+.002),p)));
     const light=.55+.5*abs(nr[0]*L[0]+nr[1]*L[1]+nr[2]*L[2]);
     put(p,mul(color(u,v),light));
-  }
+  } 
 }
 function frame(c,axis){
   const y=norm(axis),x=norm(cross(y,[0,0,1])),z=cross(x,y);
